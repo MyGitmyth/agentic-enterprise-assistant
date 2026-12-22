@@ -46,3 +46,10 @@ class StructuredModelContract(unittest.TestCase):
         with patch("agentic_assistant.model.urlopen",return_value=response) as req:
             self.assertEqual(OllamaRouter()("How much PTO remains?").intent,"balance")
             self.assertEqual(json.loads(req.call_args.args[0].data)["format"],PLAN_SCHEMA)
+    def test_unmentioned_dates_cannot_create_proposal(self):
+        from agentic_assistant.model import ground_plan
+        from agentic_assistant.workflow import Plan
+        invented=Plan("request_leave","2027-01-04","2027-01-06")
+        self.assertEqual(ground_plan("Tell me a joke",invented),Plan("clarify"))
+        self.assertEqual(ground_plan("Request leave from 2027-01-04 to 2027-01-06",invented),invented)
+        self.assertEqual(ground_plan("leave balance",Plan("balance","PTO","PTO","annual_leave")),Plan("balance"))

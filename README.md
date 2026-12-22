@@ -81,7 +81,7 @@ ollama pull qwen3:4b
 agentic-enterprise-assistant --ollama ask "How much PTO do I have left?"
 ```
 
-The model returns a validated typed intent. The deterministic service, not the model, controls permissions and writes. The default offline rule planner is tested; model output validation is tested using substitutes; the first real Qwen3 0.6B smoke run passed 1/4 intent cases and rejected three malformed outputs. The revised planner now supplies a JSON schema to constrain model output; see the [measured model reports](https://github.com/MyGitmyth/llm-eval-observability/tree/main/evaluation) for rerun results.
+The model returns a validated typed intent. The deterministic service, not the model, controls permissions and writes. The default offline rule planner is tested; model output validation is tested using substitutes; the first real Qwen3 0.6B smoke run passed 1/4 intent cases and rejected three malformed outputs. A schema-constrained follow-up reached 3/4 with zero adapter errors, but an unrelated request was misclassified. The planner now also requires user-provided ISO dates and a leave-related phrase before returning a leave proposal; other intents discard unused fields. See the [measured model reports](https://github.com/MyGitmyth/llm-eval-observability/tree/main/evaluation).
 
 ### API
 
