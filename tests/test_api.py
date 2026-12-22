@@ -28,3 +28,11 @@ class APITests(unittest.TestCase):
                 self.assertEqual(r.status_code,200);rid=r.json()["request_id"]
                 self.assertEqual(c.post(f"/requests/{rid}/decision",json={"manager":"manager-2","approve":True}).status_code,403)
                 self.assertEqual(c.post(f"/requests/{rid}/decision",json={"manager":"manager-1","approve":True}).json()["status"],"approved")
+    def test_model_disabled_and_no_model_confirmation(self):
+        with patch.dict(os.environ,{"ENABLE_OLLAMA":"0"}):
+            with TestClient(app) as c:
+                self.assertIn("Enterprise workflow control",c.get("/").text)
+                self.assertEqual(c.post("/ask",json={"actor":"employee-1","message":"leave balance","mode":"ollama"}).status_code,503)
+        with patch.dict(os.environ,{"ENABLE_OLLAMA":"1"}):
+            with TestClient(app) as c:
+                self.assertEqual(c.post("/ask",json={"actor":"employee-1","message":"Request leave","mode":"ollama","confirmed":True}).status_code,400)
