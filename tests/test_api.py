@@ -1,0 +1,30 @@
+import unittest,tempfile,os
+from pathlib import Path
+from unittest.mock import patch
+from agentic_assistant.model import parse_plan
+from agentic_assistant.workflow import Workflow
+try:
+    from fastapi.testclient import TestClient
+    from agentic_assistant.api import app
+    HAS_API=True
+except ImportError:HAS_API=False
+
+class PlannerTests(unittest.TestCase):
+    def test_allowed(self):self.assertEqual(parse_plan({"intent":"balance"}).intent,"balance")
+    def test_disallow_tool_execution(self):
+        with self.assertRaises(ValueError):parse_plan({"intent":"approve","request_id":"x"})
+    def test_unknown_policy(self):self.assertEqual(parse_plan({"intent":"policy","topic":"unknown"}).intent,"clarify")
+    def test_model_preview_gate(self):
+        with tempfile.TemporaryDirectory() as d:
+            w=Workflow(Path(d)/"db.sqlite3",lambda _:parse_plan({"intent":"request_leave","start":"2027-01-04","end":"2027-01-06"}))
+            self.assertEqual(w.run("employee-1","arbitrary text")["status"],"confirmation_required")
+
+@unittest.skipUnless(HAS_API,"API extra not installed")
+class APITests(unittest.TestCase):
+    def test_approval_flow(self):
+        with tempfile.TemporaryDirectory() as d,patch.dict(os.environ,{"WORKFLOW_DB":str(Path(d)/"data.sqlite3")}):
+            with TestClient(app) as c:
+                r=c.post("/ask",json={"actor":"employee-1","message":"Request leave 2027-01-04 to 2027-01-06","confirmed":True,"idempotency_key":"api"})
+                self.assertEqual(r.status_code,200);rid=r.json()["request_id"]
+                self.assertEqual(c.post(f"/requests/{rid}/decision",json={"manager":"manager-2","approve":True}).status_code,403)
+                self.assertEqual(c.post(f"/requests/{rid}/decision",json={"manager":"manager-1","approve":True}).json()["status"],"approved")
