@@ -1,5 +1,7 @@
 # Agentic Enterprise Assistant
 
+**[Try the hosted interactive demo](https://mygitmyth.github.io/MyGitmyth/demos/agent/)** — no installation or API key. Hosted mode runs deterministic Python in the browser; optional server-side integrations require the local setup described below.
+
 ![CI](https://github.com/MyGitmyth/agentic-enterprise-assistant/actions/workflows/ci.yml/badge.svg)
 
 A stateful, local-first workflow assistant for fictional employees. The engineering focus is **controlled tool execution**, not unrestricted autonomous agents: requests are classified, routed to specialist tools, previewed, and sent through separate employee and manager approval gates.
@@ -119,3 +121,5 @@ flowchart TD
 ```
 
 The backend retains SQLite as the persistence and transaction boundary. Graph state is per invocation; this is not LangGraph checkpoint persistence. No planner can override principal checks, idempotency, leave balance, or the manager approval gate. The optional CI job installs the actual LangGraph dependency and exercises every route, including replay and authorization.
+
+**Verified integration:** The LangGraph CI job completed successfully with actual conditional routing, replay, and authorization tests. [GitHub Actions evidence](https://github.com/MyGitmyth/agentic-enterprise-assistant/actions/runs/51088712144).
