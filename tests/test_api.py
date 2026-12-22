@@ -36,3 +36,13 @@ class APITests(unittest.TestCase):
         with patch.dict(os.environ,{"ENABLE_OLLAMA":"1"}):
             with TestClient(app) as c:
                 self.assertEqual(c.post("/ask",json={"actor":"employee-1","message":"Request leave","mode":"ollama","confirmed":True}).status_code,400)
+
+class StructuredModelContract(unittest.TestCase):
+    def test_schema_sent_and_validated(self):
+        from agentic_assistant.model import OllamaRouter,PLAN_SCHEMA
+        import json
+        from io import BytesIO
+        response=BytesIO(json.dumps({"message":{"content":json.dumps({"intent":"balance","start":None,"end":None,"topic":None})}}).encode())
+        with patch("agentic_assistant.model.urlopen",return_value=response) as req:
+            self.assertEqual(OllamaRouter()("How much PTO remains?").intent,"balance")
+            self.assertEqual(json.loads(req.call_args.args[0].data)["format"],PLAN_SCHEMA)
