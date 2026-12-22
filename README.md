@@ -103,3 +103,19 @@ The scripted workflow demonstrates the confirmation gate, approval, balance chec
 ## Limitations
 
 This is an agent-style state machine with specialized deterministic tools and an optional LLM planner, not a production multi-agent LangGraph deployment. The API uses caller-supplied fictional principals; they are **not authentication**. Overlapping leave requests, holidays, policy versioning and real authorization need implementation before production use. No real employer data, messages or transactions are used. See [design notes](docs/design.md).
+
+## Optional LangGraph orchestration
+
+Install `pip install -e '.[api,graph]'`, then launch the same FastAPI demo and select **LangGraph (rules)**. The compiled `StateGraph` classifies the request, follows conditional edges, and executes one of four graph nodes. The graph's trace is returned alongside the domain audit trail.
+
+```mermaid
+flowchart TD
+  A[Classify request] --> B{Intent and confirmation}
+  B -->|Balance, policy, status| C[Read tool]
+  B -->|Unconfirmed leave| D[Preview gate]
+  B -->|Explicit confirmation| E[Validated write]
+  B -->|Incomplete or unsupported| F[Clarify]
+  E --> G[Separate manager decision]
+```
+
+The backend retains SQLite as the persistence and transaction boundary. Graph state is per invocation; this is not LangGraph checkpoint persistence. No planner can override principal checks, idempotency, leave balance, or the manager approval gate. The optional CI job installs the actual LangGraph dependency and exercises every route, including replay and authorization.

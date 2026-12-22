@@ -3,6 +3,7 @@ from importlib.resources import files
 from pathlib import Path
 from urllib.error import URLError
 import os
+from importlib.util import find_spec
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, Field
@@ -20,7 +21,7 @@ class Ask(BaseModel):
     message: str = Field(min_length=1, max_length=2000)
     idempotency_key: str | None = None
     confirmed: bool = False
-    mode: Literal["rules","ollama"] = "rules"
+    mode: Literal["rules","ollama","langgraph"] = "rules"
 class Decision(BaseModel):
     manager: str
     approve: bool
@@ -33,10 +34,15 @@ def home():
     return files("agentic_assistant").joinpath("demo.html").read_text(encoding="utf-8")
 @app.get("/health")
 def health():
-    return {"status":"ok", "model_enabled":model_enabled(), "model":os.getenv("OLLAMA_CHAT_MODEL","qwen3:4b")}
+    return {"status":"ok", "model_enabled":model_enabled(), "graph_enabled":find_spec("langgraph") is not None, "model":os.getenv("OLLAMA_CHAT_MODEL","qwen3:4b")}
 @app.post("/ask")
 def ask(body: Ask):
     payload = body.model_dump(exclude={"mode"})
+    if body.mode == "langgraph":
+        if find_spec("langgraph") is None: raise HTTPException(503, "Install the graph extra to enable LangGraph.")
+        from .graph import GraphWorkflow
+        path = Path(os.getenv("WORKFLOW_DB", ".cache/workflow.sqlite3"))
+        return safe(lambda: GraphWorkflow(path).run(**payload))
     if body.mode == "rules":
         return safe(lambda: service().run(**payload))
     if not model_enabled(): raise HTTPException(503, "Local model is disabled; start Ollama and set ENABLE_OLLAMA=1.")

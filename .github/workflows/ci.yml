@@ -30,3 +30,13 @@ jobs:
         with:
           name: browser-demo
           path: demo.png
+  langgraph:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install ".[api,graph]" httpx
+      - run: python -c "import langgraph.graph"
+      - run: python -m unittest discover -s tests -p test_graph.py -v
