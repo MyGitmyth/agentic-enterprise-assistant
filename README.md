@@ -4,6 +4,12 @@
 
 A stateful, local-first workflow assistant for fictional employees. The engineering focus is **controlled tool execution**, not unrestricted autonomous agents: requests are classified, routed to specialist tools, previewed, and sent through separate employee and manager approval gates.
 
+## Demo screenshot
+
+Captured from the actual running application by the GitHub Actions browser smoke test using synthetic data.
+
+![Completed interactive demo](docs/demo.png)
+
 ## Architecture
 
 ```mermaid
