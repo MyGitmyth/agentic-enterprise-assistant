@@ -1,12 +1,15 @@
 """Local gateway advisory adapter; no paid provider enabled by this project."""
 import json
 import os
-from urllib.request import Request, urlopen
+from urllib.request import Request, build_opener, HTTPRedirectHandler
+
+class NoRedirect(HTTPRedirectHandler):
+    def redirect_request(self,*args,**kwargs):return None
 
 class GatewayAdvisory:
-    def __init__(self, token, transport=urlopen):
+    def __init__(self, token, transport=None):
         if not token: raise ValueError("GATEWAY_TEAM_TOKEN required")
-        self.token, self.transport = token, transport
+        self.token, self.transport = token, transport or build_opener(NoRedirect).open
 
     def __call__(self, role, facts):
         instruction = {"policy":"Check the leave policy and explain the restriction.",

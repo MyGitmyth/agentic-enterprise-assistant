@@ -81,3 +81,7 @@ def collaboration_status(task_id: str, actor: str):
 @app.post("/collaborations/{task_id}/advance")
 def collaboration_advance(task_id: str, body: CollaborationAdvance):
     return safe(lambda: collaboration().advance(body.actor,task_id,confirm=body.confirm))
+
+@app.get("/collaboration-lab",response_class=HTMLResponse,include_in_schema=False)
+def collaboration_lab():
+    return files("agentic_assistant").joinpath("collaboration.html").read_text(encoding="utf-8")

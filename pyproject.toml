@@ -18,4 +18,4 @@ agentic-enterprise-assistant = "agentic_assistant.cli:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-agentic_assistant = ["demo.html"]
+agentic_assistant = ["demo.html","collaboration.html"]

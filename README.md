@@ -126,6 +126,8 @@ The backend retains SQLite as the persistence and transaction boundary. Graph st
 
 ## Durable specialist collaboration
 
+[Open browser collaboration lab](https://mygitmyth.github.io/MyGitmyth/demos/collaboration/) or open the local server's `/collaboration-lab` route.
+
 A new leave-task workflow is available alongside the original LangGraph intent router. The supervisor extracts explicit dates, a policy specialist validates weekdays, a balance specialist reads the employee's own balance, and an independent reviewer recomputes eligibility. Each advance creates a SQLite checkpoint. Restart the service and resume by task ID; no request is created until the employee explicitly confirms. Manager authorization and idempotent submission remain in the original transactional workflow.
 
 | Endpoint | Purpose |
