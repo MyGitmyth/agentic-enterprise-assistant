@@ -58,3 +58,26 @@ def decide(rid: str, body: Decision):
 @app.get("/requests/{rid}/audit")
 def audit(rid: str, actor: str):
     return safe(lambda: service().audit(actor, rid))
+
+class CollaborationStart(BaseModel):
+    actor: str
+    message: str = Field(min_length=1,max_length=2000)
+class CollaborationAdvance(BaseModel):
+    actor: str
+    confirm: bool = False
+
+def collaboration():
+    from .collaboration import Collaboration
+    from .gateway_client import GatewayAdvisory
+    advisory = GatewayAdvisory(os.environ["GATEWAY_TEAM_TOKEN"]) if os.getenv("ENABLE_GATEWAY")=="1" else None
+    return Collaboration(Path(os.getenv("WORKFLOW_DB",".cache/workflow.sqlite3")),advisory)
+
+@app.post("/collaborations")
+def collaboration_start(body: CollaborationStart):
+    return safe(lambda: collaboration().create(body.actor,body.message))
+@app.get("/collaborations/{task_id}")
+def collaboration_status(task_id: str, actor: str):
+    return safe(lambda: collaboration().status(actor,task_id))
+@app.post("/collaborations/{task_id}/advance")
+def collaboration_advance(task_id: str, body: CollaborationAdvance):
+    return safe(lambda: collaboration().advance(body.actor,task_id,confirm=body.confirm))

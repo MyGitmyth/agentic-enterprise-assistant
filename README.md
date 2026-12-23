@@ -123,3 +123,17 @@ flowchart TD
 The backend retains SQLite as the persistence and transaction boundary. Graph state is per invocation; this is not LangGraph checkpoint persistence. No planner can override principal checks, idempotency, leave balance, or the manager approval gate. The optional CI job installs the actual LangGraph dependency and exercises every route, including replay and authorization.
 
 **Verified integration:** The LangGraph CI job completed successfully with actual conditional routing, replay, and authorization tests. [GitHub Actions evidence](https://github.com/MyGitmyth/agentic-enterprise-assistant/actions/runs/51088712144).
+
+## Durable specialist collaboration
+
+A new leave-task workflow is available alongside the original LangGraph intent router. The supervisor extracts explicit dates, a policy specialist validates weekdays, a balance specialist reads the employee's own balance, and an independent reviewer recomputes eligibility. Each advance creates a SQLite checkpoint. Restart the service and resume by task ID; no request is created until the employee explicitly confirms. Manager authorization and idempotent submission remain in the original transactional workflow.
+
+| Endpoint | Purpose |
+|---|---|
+| POST `/collaborations` | Start with `{"actor":"employee-1","message":"Request leave 2027-01-25 to 2027-01-27"}` |
+| POST `/collaborations/{task_id}/advance` | Advance a single specialist with `{"actor":"employee-1"}`; repeat until confirmation or blocked |
+| GET `/collaborations/{task_id}?actor=employee-1` | Inspect checkpoint and handoffs after restart |
+| POST `/collaborations/{task_id}/advance` | Explicitly confirm with `{"actor":"employee-1","confirm":true}` |
+| POST `/requests/{id}/decision` | Assigned manager decides the submitted task |
+
+Optional model collaboration: run the [Smart LLM Gateway](https://github.com/MyGitmyth/smart-llm-gateway) on port 8088, configure a synthetic-data team token and local Ollama route, then set `ENABLE_GATEWAY=1 GATEWAY_TEAM_TOKEN=...`. Policy and reviewer specialists independently request model advice, but they cannot change the deterministic eligibility checks or grant approval. The default is fully deterministic and the gateway is optional. Concurrent advances may duplicate read-only advisory calls; revision checks prevent overwriting newer checkpoints. These are demo principals, not authentication; do not expose the service or use actual HR records.
