@@ -139,3 +139,12 @@ A new leave-task workflow is available alongside the original LangGraph intent r
 | POST `/requests/{id}/decision` | Assigned manager decides the submitted task |
 
 Optional model collaboration: run the [Smart LLM Gateway](https://github.com/MyGitmyth/smart-llm-gateway) on port 8088, configure a synthetic-data team token and local Ollama route, then set `ENABLE_GATEWAY=1 GATEWAY_TEAM_TOKEN=...`. Policy and reviewer specialists independently request model advice, but they cannot change the deterministic eligibility checks or grant approval. The default is fully deterministic and the gateway is optional. Concurrent advances may duplicate read-only advisory calls; revision checks prevent overwriting newer checkpoints. These are demo principals, not authentication; do not expose the service or use actual HR records.
+
+
+## Live collaboration checkpoint
+
+![Live collaboration checkpoint](docs/collaboration-demo.jpg)
+
+Four specialist handoffs are visible at the confirmation gate; no request has been created yet.
+
+[Verified real shared-gateway integration](https://github.com/MyGitmyth/enterprise-rag-platform/actions/runs/51248617744): two independent Ollama advisory calls completed; deterministic checks controlled the 3-day proposal and employee confirmation created one pending request. Model opinions may contain inaccurate wording and are never authoritative.
